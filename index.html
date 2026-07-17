@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💖 Proposal Card</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #000000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Georgia', system-ui, sans-serif;
+        }
+        #bgCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            background: #000000;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        #countdownCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: transparent;
+        }
+
+        /* ========== PROPOSAL PAGE ========== */
+        #proposalPage {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 3;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            padding: 20px;
+        }
+        #proposalPage.active {
+            display: flex;
+        }
+
+        .proposal-card {
+            background: linear-gradient(145deg, #1a0b1a, #2d142d);
+            padding: 40px 35px 35px;
+            border-radius: 48px;
+            max-width: 580px;
+            width: 100%;
+            border: 2px solid #ff66aa55;
+            box-shadow: 0 20px 60px rgba(255, 40, 140, 0.3), inset 0 1px 0 #ff88bb33;
+            text-align: center;
+            position: relative;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .proposal-card .heart-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+            display: block;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.15);
+            }
+        }
+
+        .proposal-card h1 {
+            font-size: 2.2rem;
+            color: #ffb0d0;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+            font-family: 'Georgia', serif;
+        }
+
+        .proposal-card .poetry {
+            color: #f0d4e4;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            margin: 16px 0 20px;
+            padding: 12px 0;
+            border-top: 1px solid #ff66aa33;
+            border-bottom: 1px solid #ff66aa33;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+        .proposal-card .poetry span {
+            display: block;
+            opacity: 0.85;
+        }
+
+        .proposal-card .airline-line {
+            color: #ff88bb;
+            font-size: 0.95rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin: 10px 0 18px;
+            font-weight: 300;
+            opacity: 0.7;
+        }
+        .proposal-card .airline-line i {
+            font-style: normal;
+            display: inline-block;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-top: 22px;
+        }
+
+        .btn {
+            border: none;
+            padding: 14px 40px;
+            border-radius: 80px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: 0.08s linear;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 120px;
+            justify-content: center;
+            letter-spacing: 1px;
+            position: relative;
+        }
+        .btn:active {
+            transform: translateY(4px);
+        }
+
+        .btn-yes {
+            background: #ff2d7a;
+            box-shadow: 0 8px 0 #a0184e, 0 12px 30px #ff2d7a66;
+            border: 1px solid #ffb0d0;
+        }
+        .btn-yes:hover {
+            background: #ff3f8a;
+            transform: scale(1.03);
+        }
+        .btn-yes:active {
+            transform: translateY(4px) scale(0.98);
+        }
+
+        .btn-no {
+            background: #6a3e50;
+            box-shadow: 0 8px 0 #3a1f2a, 0 12px 20px #00000055;
+            border: 1px solid #b37a8f;
+            transition: 0.08s ease;
+            will-change: transform, left, top;
+            cursor: pointer;
+        }
+        .btn-no:hover {
+            background: #7a4a5e;
+        }
+        .btn-no:active {
+            transform: translateY(4px);
+        }
+
+        /* ========== RESPONSE PAGES ========== */
+        .response-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 4;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 20px;
+        }
+        .response-page.active {
+            display: flex;
+        }
+
+        .response-card {
+            background: linear-gradient(145deg, #1a0b1a, #2d142d);
+            padding: 45px 35px 35px;
+            border-radius: 48px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            border: 2px solid #ff66aa55;
+            box-shadow: 0 20px 60px rgba(255, 40, 140, 0.25);
+            animation: fadeInUp 0.5s ease-out;
+        }
+        .response-card .big-emoji {
+            font-size: 5rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+        .response-card h2 {
+            color: #ffb0d0;
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        .response-card p {
+            color: #f0d4e4;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin: 12px 0 20px;
+        }
+        .btn-back {
+            background: #5f3a4a;
+            box-shadow: 0 6px 0 #3a1f2a;
+            border: 1px solid #b37a8f;
+            padding: 12px 36px;
+            border-radius: 80px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.08s;
+        }
+        .btn-back:hover {
+            background: #7a4a5e;
+        }
+        .btn-back:active {
+            transform: translateY(4px);
+        }
+
+        .btn-back-yes {
+            background: #ff2d7a;
+            box-shadow: 0 6px 0 #a0184e;
+            border: 1px solid #ffb0d0;
+        }
+        .btn-back-yes:hover {
+            background: #ff3f8a;
+        }
+
+        .custom-message {
+            color: #f0d4e4;
+            font-size: 1.1rem;
+            padding: 12px 18px;
+            background: #1f0f1f;
+            border-radius: 30px;
+            border-left: 4px solid #ff66aa;
+            margin: 8px 0 16px;
+            opacity: 0.9;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 550px) {
+            .proposal-card {
+                padding: 28px 20px 25px;
+            }
+            .proposal-card h1 {
+                font-size: 1.6rem;
+            }
+            .proposal-card .poetry {
+                font-size: 1rem;
+            }
+            .btn {
+                font-size: 1.3rem;
+                padding: 12px 28px;
+                min-width: 100px;
+            }
+            .response-card {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BACKGROUND CANVAS -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- COUNTDOWN CANVAS -->
+    <canvas id="countdownCanvas"></canvas>
+
+    <!-- ===== PROPOSAL PAGE ===== -->
+    <div id="proposalPage">
+        <div class="proposal-card">
+            <span class="heart-icon">💖</span>
+            <h1>Will You Be Mine?</h1>
+            <div class="airline-line">✈️ &nbsp; <i>love airlines · flight 143</i> &nbsp; ✈️</div>
+            <div class="poetry">
+                <span>“In the vast sky of my heart,</span>
+                <span>you are the brightest star.</span>
+                <span>Every moment without you</span>
+                <span>feels like a world apart.”</span>
+            </div>
+            <div style="color:#ff88bb; font-size:0.9rem; opacity:0.6; margin:6px 0 12px;">
+                ❀ forever & always ❀
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-yes" id="yesBtn">✅ Yes</button>
+                <button class="btn btn-no" id="noBtn">❌ No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== RESPONSE: SAD ===== -->
+    <div id="sadPage" class="response-page">
+        <div class="response-card">
+            <span class="big-emoji">😢</span>
+            <h2>Oh no...</h2>
+            <div class="custom-message">💬 are you just left? I am implement this message</div>
+            <p style="font-size:1rem; opacity:0.6;">maybe next time 💔</p>
+            <button class="btn-back" id="sadBackBtn">↺ back</button>
+        </div>
+    </div>
+
+    <!-- ===== RESPONSE: HAPPY ===== -->
+    <div id="happyPage" class="response-page">
+        <div class="response-card">
+            <span class="big-emoji">😊💖</span>
+            <h2>Yay! You said Yes!</h2>
+            <div class="custom-message" id="happyMessage">💬 are you just left? I am implement this message</div>
+            <p style="font-size:1rem; opacity:0.6;">you made my day ✨</p>
+            <button class="btn-back btn-back-yes" id="happyBackBtn">↺ back</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============================================
+            // 1. BACKGROUND PARTICLES (falling rain)
+            // ============================================
+            const bgCanvas = document.getElementById('bgCanvas');
+            const bgCtx = bgCanvas.getContext('2d');
+
+            function resizeBgCanvas() {
+                bgCanvas.width = window.innerWidth;
+                bgCanvas.height = window.innerHeight;
+            }
+            resizeBgCanvas();
+            window.addEventListener('resize', resizeBgCanvas);
+
+            const NUM_BG = 120;
+            const bgParticles = [];
+
+            function initBgParticles() {
+                for (let i = 0; i < NUM_BG; i++) {
+                    bgParticles.push({
+                        x: Math.random() * bgCanvas.width,
+                        y: Math.random() * -bgCanvas.height - 20,
+                        size: 2 + Math.random() * 4,
+                        speed: 1 + Math.random() * 2.5,
+                        phase: Math.random() * 100,
+                        opacity: 0.6 + Math.random() * 0.4
+                    });
+                }
+            }
+            initBgParticles();
+
+            function animateBgParticles() {
+                bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+                for (let p of bgParticles) {
+                    p.y += p.speed;
+                    if (p.y > bgCanvas.height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * bgCanvas.width;
+                        p.speed = 1 + Math.random() * 2.5;
+                    }
+
+                    const hue = 340 + 10 * Math.sin(p.phase + performance.now() / 800);
+                    const lightness = 65 + 15 * Math.sin(p.phase + performance.now() / 600) * 0.3;
+                    bgCtx.beginPath();
+                    bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    bgCtx.fillStyle = `hsla(${hue}, 85%, ${lightness}%, ${p.opacity})`;
+                    bgCtx.shadowColor = 'rgba(255, 100, 180, 0.6)';
+                    bgCtx.shadowBlur = 15;
+                    bgCtx.fill();
+                }
+                bgCtx.shadowBlur = 0;
+
+                requestAnimationFrame(animateBgParticles);
+            }
+
+            animateBgParticles();
+
+            window.addEventListener('resize', () => {
+                resizeBgCanvas();
+                for (let p of bgParticles) {
+                    if (p.x > bgCanvas.width) p.x = bgCanvas.width * 0.8;
+                    if (p.y > bgCanvas.height) p.y = bgCanvas.height * 0.8;
+                }
+            });
+
+            // ============================================
+            // 2. COUNTDOWN PARTICLES (form numbers)
+            // ============================================
+            const cdCanvas = document.getElementById('countdownCanvas');
+            const cdCtx = cdCanvas.getContext('2d');
+
+            function resizeCdCanvas() {
+                cdCanvas.width = window.innerWidth;
+                cdCanvas.height = window.innerHeight;
+            }
+            resizeCdCanvas();
+            window.addEventListener('resize', resizeCdCanvas);
+
+            function getDigitMatrix(digit) {
+                const map = {
+                    '3': [
+                        [0, 0, 1, 1, 1, 1, 0, 0, 0, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+                        [1, 1, 0, 0, 0, 1, 1, 0, 0, 0],
+                        [0, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 1, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+                        [1, 1, 0, 0, 0, 1, 1, 0, 0, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+                        [0, 0, 1, 1, 1, 1, 0, 0, 0, 0]
+                    ],
+                    '2': [
+                        [0, 0, 1, 1, 1, 1, 0, 0, 0, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+                        [1, 1, 0, 0, 0, 1, 1, 0, 0, 0],
+                        [0, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 1, 1, 0, 0, 0, 0, 0],
+                        [0, 0, 1, 1, 0, 0, 0, 0, 0, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+                        [1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                    ],
+                    '1': [
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 1, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 1, 1, 0, 0, 0, 0]
+                    ]
+                };
+                return map[String(digit)] || map['1'];
+            }
+
+            function generateTargets(digit, w, h) {
+                const grid = getDigitMatrix(digit);
+                const pts = [];
+                const cellSize = Math.min(w, h) * 0.045;
+                const gap = cellSize * 0.25;
+                const totalWidth = 10 * (cellSize + gap) - gap;
+                const totalHeight = 10 * (cellSize + gap) - gap;
+                const offsetX = (w - totalWidth) / 2;
+                const offsetY = (h - totalHeight) / 2;
+
+                for (let r = 0; r < 10; r++) {
+                    for (let c = 0; c < 10; c++) {
+                        if (grid[r][c] === 1) {
+                            pts.push({
+                                x: offsetX + c * (cellSize + gap) + cellSize / 2,
+                                y: offsetY + r * (cellSize + gap) + cellSize / 2
+                            });
+                        }
+                    }
+                }
+                return pts;
+            }
+
+            const COUNTDOWN_NUMBERS = [3, 2, 1];
+            let currentIndex = 0;
+            let countdownParticles = [];
+            let phase = 'waiting';
+            let progress = 0;
+            let isFormed = false;
+            const NUM_CD_PARTICLES = 300;
+
+            function initCountdownParticles(digit) {
+                const targets = generateTargets(digit, cdCanvas.width, cdCanvas.height);
+                let selected = [];
+                if (targets.length >= NUM_CD_PARTICLES) {
+                    const shuffled = [...targets];
+                    for (let i = shuffled.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                    }
+                    selected = shuffled.slice(0, NUM_CD_PARTICLES);
+                } else {
+                    while (selected.length < NUM_CD_PARTICLES) {
+                        for (let t of targets) {
+                            if (selected.length >= NUM_CD_PARTICLES) break;
+                            selected.push({
+                                x: t.x + (Math.random() - 0.5) * 3,
+                                y: t.y + (Math.random() - 0.5) * 3
+                            });
+                        }
+                    }
+                }
+
+                countdownParticles = [];
+                for (let i = 0; i < NUM_CD_PARTICLES; i++) {
+                    const t = selected[i] || { x: cdCanvas.width / 2, y: cdCanvas.height / 2 };
+                    countdownParticles.push({
+                        x: Math.random() * cdCanvas.width,
+                        y: Math.random() * cdCanvas.height,
+                        targetX: t.x,
+                        targetY: t.y,
+                        size: 2.5 + Math.random() * 3.5,
+                        phase: Math.random() * 100,
+                    });
+                }
+                progress = 0;
+                isFormed = false;
+                phase = 'forming';
+            }
+
+            function startCountdown() {
+                if (currentIndex < COUNTDOWN_NUMBERS.length) {
+                    const digit = COUNTDOWN_NUMBERS[currentIndex];
+                    initCountdownParticles(digit);
+                    currentIndex++;
+                } else {
+                    phase = 'complete';
+                    cdCtx.clearRect(0, 0, cdCanvas.width, cdCanvas.height);
+                    // Show proposal after countdown
+                    setTimeout(() => {
+                        document.getElementById('proposalPage').classList.add('active');
+                        // Attach no button run after proposal shows
+                        attachNoRun();
+                    }, 400);
+                }
+            }
+
+            function animateCountdown() {
+                if (phase === 'forming') {
+                    progress = Math.min(1, progress + 0.025);
+                    const ease = 1 - Math.pow(1 - progress, 3);
+
+                    for (let p of countdownParticles) {
+                        p.x += (p.targetX - p.x) * 0.06 * (1 + ease);
+                        p.y += (p.targetY - p.y) * 0.06 * (1 + ease);
+                    }
+
+                    cdCtx.clearRect(0, 0, cdCanvas.width, cdCanvas.height);
+                    for (let p of countdownParticles) {
+                        const hue = 340 + 10 * Math.sin(p.phase + performance.now() / 700);
+                        const lightness = 70 + 15 * Math.sin(p.phase + performance.now() / 500) * 0.2;
+                        cdCtx.beginPath();
+                        cdCtx.arc(p.x, p.y, p.size * (0.8 + 0.2 * Math.sin(p.phase + performance.now() / 400)), 0, Math.PI *
+                        2);
+                        cdCtx.fillStyle = `hsla(${hue}, 90%, ${lightness}%, 0.95)`;
+                        cdCtx.shadowColor = 'rgba(255, 100, 180, 0.8)';
+                        cdCtx.shadowBlur = 25;
+                        cdCtx.fill();
+                    }
+                    cdCtx.shadowBlur = 0;
+
+                    if (progress >= 1 && !isFormed) {
+                        isFormed = true;
+                        phase = 'holding';
+                        setTimeout(() => {
+                            if (currentIndex < COUNTDOWN_NUMBERS.length) {
+                                startCountdown();
+                            } else {
+                                phase = 'complete';
+                                cdCtx.clearRect(0, 0, cdCanvas.width, cdCanvas.height);
+                                setTimeout(() => {
+                                    document.getElementById('proposalPage').classList.add('active');
+                                    attachNoRun();
+                                }, 400);
+                            }
+                        }, 800);
+                    }
+                } else if (phase === 'waiting' || phase === 'complete') {
+                    cdCtx.clearRect(0, 0, cdCanvas.width, cdCanvas.height);
+                }
+
+                requestAnimationFrame(animateCountdown);
+            }
+
+            // Start countdown after 2 seconds (background particles already falling)
+            setTimeout(() => {
+                startCountdown();
+            }, 2000);
+
+            animateCountdown();
+
+            // ============================================
+            // 3. PROPOSAL LOGIC
+            // ============================================
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const sadPage = document.getElementById('sadPage');
+            const happyPage = document.getElementById('happyPage');
+            const proposalPage = document.getElementById('proposalPage');
+
+            // NO BUTTON - runs from cursor
+            let noBtnRunActive = false;
+
+            function runNoButton(e) {
+                if (!noBtn || !noBtnRunActive) return;
+                const rect = noBtn.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const mx = e.clientX,
+                    my = e.clientY;
+                const dist = Math.hypot(mx - cx, my - cy);
+
+                if (dist < 160) {
+                    const angle = Math.atan2(cy - my, cx - mx);
+                    const run = 150;
+                    let dx = Math.cos(angle) * run;
+                    let dy = Math.sin(angle) * run;
+
+                    let newLeft = noBtn.offsetLeft + dx;
+                    let newTop = noBtn.offsetTop + dy;
+
+                    const maxX = window.innerWidth - rect.width - 20;
+                    const maxY = window.innerHeight - rect.height - 20;
+                    newLeft = Math.min(maxX, Math.max(10, newLeft));
+                    newTop = Math.min(maxY, Math.max(10, newTop));
+
+                    noBtn.style.position = 'fixed';
+                    noBtn.style.left = newLeft + 'px';
+                    noBtn.style.top = newTop + 'px';
+                    noBtn.style.transform = 'scale(0.92)';
+                    setTimeout(() => noBtn.style.transform = 'scale(1)', 120);
+                }
+            }
+
+            function attachNoRun() {
+                noBtnRunActive = true;
+                document.addEventListener('mousemove', runNoButton);
+            }
+
+            function detachNoRun() {
+                noBtnRunActive = false;
+                document.removeEventListener('mousemove', runNoButton);
+                // Reset no button position
+                noBtn.style.position = 'relative';
+                noBtn.style.left = '0px';
+                noBtn.style.top = '0px';
+                noBtn.style.transform = 'none';
+            }
+
+            // YES button
+            yesBtn.addEventListener('click', function() {
+                detachNoRun();
+                proposalPage.classList.remove('active');
+                happyPage.classList.add('active');
+                document.getElementById('happyMessage').innerHTML = '💬 are you just left? I am implement this message 😊💖';
+            });
+
+            // NO button click
+            noBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                detachNoRun();
+                proposalPage.classList.remove('active');
+                sadPage.classList.add('active');
+            });
+
+            // Back buttons
+            document.getElementById('sadBackBtn').addEventListener('click', function() {
+                sadPage.classList.remove('active');
+                proposalPage.classList.add('active');
+                attachNoRun();
+            });
+
+            document.getElementById('happyBackBtn').addEventListener('click', function() {
+                happyPage.classList.remove('active');
+                proposalPage.classList.add('active');
+                attachNoRun();
+            });
+
+            // Handle resize for no button
+            window.addEventListener('resize', function() {
+                if (noBtn.style.position === 'fixed') {
+                    const left = parseFloat(noBtn.style.left);
+                    const top = parseFloat(noBtn.style.top);
+                    const maxX = window.innerWidth - 180;
+                    const maxY = window.innerHeight - 120;
+                    if (left > maxX) noBtn.style.left = maxX + 'px';
+                    if (top > maxY) noBtn.style.top = maxY + 'px';
+                    if (left < 10) noBtn.style.left = '10px';
+                    if (top < 10) noBtn.style.top = '10px';
+                }
+            });
+
+            console.log('💖 Proposal card with running No button');
+        })();
+    </script>
+</body>
+</html>
